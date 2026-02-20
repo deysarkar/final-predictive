@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predictive Text</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #1e1e1e;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        input {
+            padding: 10px;
+            width: 60%;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+
+        .word {
+            display: inline-block;
+            background: #333;
+            margin: 10px;
+            padding: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Bayesian Predictive Text</h1>
+
+<input id="text" placeholder="Type something..." />
+<button onclick="predict()">Predict</button>
+
+<div id="output"></div>
+
+<script>
+async function predict() {
+    const text = document.getElementById("text").value;
+
+    const response = await fetch("https://"https://kaylin-shrimplike-erica.ngrok-free.dev/predict"", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ text: text })
+    });
+
+    const data = await response.json();
+    const output = document.getElementById("output");
+    output.innerHTML = "";
+
+    data.predictions.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "word";
+        div.innerText = p.word + " (" + p.prob.toFixed(3) + ")";
+
+        div.onclick = () => {
+            document.getElementById("text").value += " " + p.word;
+        };
+
+        output.appendChild(div);
+    });
+}
+</script>
+
+</body>
+</html>
